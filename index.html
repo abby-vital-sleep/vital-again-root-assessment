@@ -442,8 +442,45 @@ function explainFor(r){
  <p>The first win we are after is relief, decreased anxiety, and hope — then one good wake-up.</p></div>`;
  if(!selfHarm)h+=`<p class="promise">When you're ready, a Sleep Strategy Call with Abby can walk through your Root Map together. No pressure — the map is yours either way.</p>`;
  h+=`<div class="nav"><button class="action ghost" onclick="restart()">Start over</button></div>
- <p class="small">Educational self-reflection only, not a diagnosis or medical advice. Medical items are worth checking with your clinician. Answers were not sent or stored.</p>`;
- app.innerHTML=h;window.scrollTo(0,0);
+ <p class="small">Educational self-reflection only, not a diagnosis or medical advice. Medical items are worth checking with your clinician.</p>`;
+ window.__summary={identity:matched.length?matched[0].name:"Your Root Map",
+  secondary_identity:matched.length>1?matched[1].name:"",
+  top_root:topName||"No single root named",
+  second_root:top.length>1?ROOTS[top[1]].name:"",
+  first_move:firstMove,
+  scores:Object.keys(ROOTS).map(r=>ROOTS[r].name+": "+(scores[r].skipped?"not answered":scores[r].score.toFixed(1)+"/5")).join("; ")};
+ window.__resultsHtml=h;
+ if(window.__emailDone){app.innerHTML=h}else{showEmailGate()}
+ window.scrollTo(0,0);
+}
+const WEBHOOK_URL="https://services.leadconnectorhq.com/hooks/PK55I5Nu0fO2kma5BJPR/webhook-trigger/67762146-8551-4ac3-a9b4-578350771ba7";
+function showEmailGate(){
+ app.innerHTML=`<p class="eyebrow">Your Root Map is ready</p>
+ <h1>Where shall we send your results?</h1>
+ <p class="promise">Enter your name and email to see your Root Map now and receive a copy by email — your identity, top roots, and your first 7-day move.</p>
+ <label style="display:block;margin:14px 0 6px">First name</label>
+ <input id="gateName" type="text" autocomplete="given-name" style="width:100%;padding:12px;border:1px solid #cbb27a;border-radius:10px;font-size:1em;box-sizing:border-box">
+ <label style="display:block;margin:14px 0 6px">Email address</label>
+ <input id="gateEmail" type="email" autocomplete="email" style="width:100%;padding:12px;border:1px solid #cbb27a;border-radius:10px;font-size:1em;box-sizing:border-box">
+ <p class="small" style="margin-top:12px">By continuing, you agree to receive your results by email and subscribe to Vital Again Coaching emails. Unsubscribe anytime. Your detailed answers stay on this page; only your name, email, and results summary are sent.</p>
+ <p id="gateErr" class="small" style="color:#a33"></p>
+ <div class="nav"><button class="action" onclick="submitGate()">Send my results and show my Root Map</button></div>`;
+ window.scrollTo(0,0);
+}
+async function submitGate(){
+ const name=document.getElementById("gateName").value.trim();
+ const email=document.getElementById("gateEmail").value.trim();
+ const err=document.getElementById("gateErr");
+ if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="Please enter your first name and a valid email address.";return}
+ err.textContent="Sending…";
+ const payload=Object.assign({first_name:name,email:email,source:"Root Assessment",tag:"Root Assessment",consent:"Results by email + subscribe to Vital Again Coaching emails"},window.__summary||{});
+ try{
+  if(WEBHOOK_URL.indexOf("__")!==0){
+   await fetch(WEBHOOK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  }
+ }catch(e){/* still show results; summary can be resent */}
+ window.__emailDone=true;
+ app.innerHTML=window.__resultsHtml;window.scrollTo(0,0);
 }
 function restart(){idx=0;Object.keys(answers).forEach(k=>delete answers[k]);skipped.clear();render()}
 render();

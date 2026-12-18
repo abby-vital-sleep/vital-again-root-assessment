@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Root Map — Vital Again Coaching</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#faf6ef;color:#2e2a26}
+main{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+.card{background:#fff;border:1px solid #e6dccb;border-radius:18px;padding:28px 24px;box-shadow:0 8px 30px rgba(90,70,40,.08)}
+h1{font-size:2rem;line-height:1.15;margin:.2em 0}h2{font-size:1.55rem;line-height:1.25}h3{margin-top:1.6em}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:#8a6d3b;font-family:Arial,sans-serif}
+.promise{font-size:1.15rem;line-height:1.55}.note{background:#f7efe0;border-left:4px solid #c9a45c;padding:14px 16px;border-radius:8px;line-height:1.5}
+.alert{background:#fff1f1;border:1px solid #d99;border-left:5px solid #b33;padding:16px;border-radius:10px;line-height:1.55}
+.progress{height:8px;background:#eadfc9;border-radius:99px;overflow:hidden;margin:18px 0}.progress div{height:100%;background:#b98a3e;transition:width .3s}
+.opts{display:grid;gap:10px;margin:20px 0}
+.opt{text-align:left;font:inherit;font-size:1.02rem;line-height:1.4;background:#fffdf8;border:1.5px solid #ddd0b8;border-radius:12px;padding:14px 16px;cursor:pointer;width:100%}
+.opt:hover{border-color:#b98a3e}.opt.sel{background:#f3e5c8;border-color:#9a742f;font-weight:bold}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+button.action{font-family:Arial,sans-serif;font-size:1rem;border:0;border-radius:99px;padding:13px 24px;cursor:pointer;background:#7a5a24;color:#fff}
+button.ghost{background:transparent;color:#7a5a24;border:1.5px solid #b98a3e}
+.bar-row{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:10px 0;font-family:Arial,sans-serif;font-size:.92rem}
+.bar{height:14px;background:#eee3cf;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#b98a3e}
+.grey{opacity:.45}.small{font-size:.92rem;line-height:1.5;color:#5c554b}
+.rootcard,.mapcard{border:1px solid #e6dccb;border-radius:14px;padding:18px;margin:14px 0;background:#fffdf8;line-height:1.55}
+.quote{font-style:italic;color:#5c4a26}.path{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:Arial,sans-serif}
+.path span{background:#f3e5c8;border-radius:99px;padding:8px 14px}
+@media(max-width:560px){.bar-row{grid-template-columns:105px 1fr 58px}h1{font-size:1.65rem}.card{padding:22px 16px}}
+label.field{display:block;margin:14px 0 6px}
+input.field{width:100%;padding:12px;border:1px solid #cbb27a;border-radius:10px;font-size:1em;box-sizing:border-box;font-family:inherit}
+input.pin{letter-spacing:.35em;text-align:center;font-size:1.3rem}
+a.quiet{color:#7a5a24}
+.report-switch{margin:18px 0}
+</style></head><body><main><div class="card" id="app"></div>
+<p class="small" style="text-align:center">Educational self-reflection, not a diagnosis or medical advice · Your finished Root Map is saved so you can return to it here with your email and PIN. Your detailed answers themselves are not stored.</p>
+</main>
+<script>
+"use strict";
+const SUPABASE_URL="https://euxmykltdgztomnmsncv.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV1eG15a2x0ZGd6dG9tbm1zbmN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MDU2ODQsImV4cCI6MjExMzE4MTY4NH0.GN4SBazQSZ7WB7fKuNx3S2gKV9eRCzuO6h3tGr1sJzQ";
+const app=document.getElementById("app");
+let currentEmail="",reports=[];
+
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function validEmail(email){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)}
+function validPin(pin){return /^[0-9]{4,6}$/.test(pin)}
+
+async function rpc(name,body){
+ const res=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+name,{
+  method:"POST",
+  headers:{
+   "apikey":SUPABASE_ANON_KEY,
+   "Authorization":"Bearer "+SUPABASE_ANON_KEY,
+   "Content-Type":"application/json"
+  },
+  body:JSON.stringify(body)
+ });
+ if(!res.ok)throw new Error("Request failed ("+res.status+")");
+ const text=await res.text();
+ return text?JSON.parse(text):null;
+}
+
+function showEmail(error){
+ app.innerHTML=`<p class="eyebrow">Vital Again Coaching</p>
+ <h1>Your Root Map</h1>
+ <p class="promise">Welcome back. Enter the email you used for the assessment, and we'll open your full Root Map — read it slowly, and notice what lands.</p>
+ <label class="field" for="email">Email address</label>
+ <input class="field" id="email" type="email" autocomplete="email" value="${esc(currentEmail)}">
+ <p id="err" class="small" style="color:#a33">${esc(error||"")}</p>
+ <div class="nav"><button class="action" onclick="checkEmail()">Continue</button></div>
+ <p class="small" style="margin-top:18px"><a class="quiet" href="#" onclick="showCreatePin();return false">I haven't created a PIN yet</a></p>`;
+ window.scrollTo(0,0);
+ const input=document.getElementById("email");
+ input.focus();
+ input.addEventListener("keydown",function(e){if(e.key==="Enter")checkEmail()});
+}
+
+async function checkEmail(){
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const err=document.getElementById("err");
+ if(!validEmail(email)){err.textContent="Please enter a valid email address.";return}
+ currentEmail=email;
+ err.textContent="One moment…";
+ try{
+  const hasPin=await rpc("has_pin",{p_email:email});
+  if(hasPin){showEnterPin()}else{showCreatePin()}
+ }catch(e){
+  err.textContent="Something went wrong reaching your Root Map. Please try again in a moment.";
+ }
+}
+
+function showCreatePin(error){
+ app.innerHTML=`<p class="eyebrow">Your Root Map</p>
+ <h1>Create your PIN</h1>
+ <p class="promise">This is your first time back, so choose a PIN — 4 to 6 numbers you'll remember. You'll use it with your email each time you return to your Root Map.</p>
+ <label class="field" for="email">Email address</label>
+ <input class="field" id="email" type="email" autocomplete="email" value="${esc(currentEmail)}">
+ <label class="field" for="pin1">Create a PIN (4–6 numbers)</label>
+ <input class="field pin" id="pin1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6">
+ <label class="field" for="pin2">Enter it again</label>
+ <input class="field pin" id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6">
+ <p id="err" class="small" style="color:#a33">${esc(error||"")}</p>
+ <div class="nav"><button class="action" onclick="createPin()">Create my PIN and open my Root Map</button>
+ <button class="action ghost" onclick="showEmail()">Back</button></div>`;
+ window.scrollTo(0,0);
+}
+
+async function createPin(){
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const pin1=document.getElementById("pin1").value.trim();
+ const pin2=document.getElementById("pin2").value.trim();
+ const err=document.getElementById("err");
+ if(!validEmail(email)){err.textContent="Please enter a valid email address.";return}
+ if(!validPin(pin1)){err.textContent="Your PIN needs to be 4 to 6 numbers.";return}
+ if(pin1!==pin2){err.textContent="Those two PINs don't match. Please try again.";return}
+ currentEmail=email;
+ err.textContent="One moment…";
+ try{
+  const created=await rpc("set_pin",{p_email:email,p_pin:pin1});
+  if(created){
+   await openReports(email,pin1);
+  }else{
+   // Either a PIN already exists for this email, or no report was found.
+   const hasPin=await rpc("has_pin",{p_email:email});
+   if(hasPin){
+    showEnterPin("It looks like you already have a PIN for this email. Please enter it below.");
+   }else{
+    err.textContent="We couldn't find a Root Map for that email. Please check the email you used for the assessment, and try again.";
+   }
+  }
+ }catch(e){
+  err.textContent="Something went wrong. Please try again in a moment.";
+ }
+}
+
+function showEnterPin(error){
+ app.innerHTML=`<p class="eyebrow">Your Root Map</p>
+ <h1>Welcome back</h1>
+ <p class="promise">Enter your email and PIN to open your full Root Map.</p>
+ <label class="field" for="email">Email address</label>
+ <input class="field" id="email" type="email" autocomplete="email" value="${esc(currentEmail)}">
+ <label class="field" for="pin">Your PIN</label>
+ <input class="field pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
+ <p id="err" class="small" style="color:#a33">${esc(error||"")}</p>
+ <div class="nav"><button class="action" onclick="signIn()">Open my Root Map</button>
+ <button class="action ghost" onclick="showEmail()">Back</button></div>
+ <p class="small" style="margin-top:18px"><a class="quiet" href="#" onclick="showCreatePin();return false">I haven't created a PIN yet</a></p>`;
+ window.scrollTo(0,0);
+ const input=document.getElementById("pin");
+ input.focus();
+ input.addEventListener("keydown",function(e){if(e.key==="Enter")signIn()});
+}
+
+async function signIn(){
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const pin=document.getElementById("pin").value.trim();
+ const err=document.getElementById("err");
+ if(!validEmail(email)){err.textContent="Please enter a valid email address.";return}
+ if(!validPin(pin)){err.textContent="Your PIN is 4 to 6 numbers.";return}
+ currentEmail=email;
+ err.textContent="One moment…";
+ try{
+  await openReports(email,pin);
+ }catch(e){
+  err.textContent="Something went wrong. Please try again in a moment.";
+ }
+}
+
+async function openReports(email,pin){
+ reports=await rpc("get_report",{p_email:email,p_pin:pin})||[];
+ if(!reports.length){
+  showEnterPin("That email and PIN didn't open a Root Map. Please check them and try again — no rush.");
+  return;
+ }
+ showReport(0);
+}
+
+function reportDate(iso){
+ const d=new Date(iso);
+ if(isNaN(d))return "";
+ return d.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+}
+
+function showReport(index){
+ const report=reports[index];
+ if(!report)return;
+ let switcher="";
+ if(reports.length>1){
+  switcher=`<div class="report-switch"><p class="small">You have ${reports.length} Root Maps saved. You're reading the one from ${esc(reportDate(report.created_at))}.</p><div class="nav">`+
+   reports.map(function(r,i){
+    return `<button class="action ${i===index?"":"ghost"}" onclick="showReport(${i})">${esc(reportDate(r.created_at))}${r.identity?" — "+esc(r.identity):""}</button>`;
+   }).join("")+`</div></div>`;
+ }
+ app.innerHTML=`<p class="eyebrow">Your Root Map · Taken ${esc(reportDate(report.created_at))}</p>
+ <div class="note"><strong>Read this slowly.</strong> Don't skim. Sit with it, and notice what lands — relief and hope first, not pressure or shame.</div>
+ ${switcher}
+ <div>${String(report.report_html||"").replace(/<div class="nav"><button class="action ghost" onclick="restart\(\)">Start over<\/button><\/div>/,"")}</div>
+ <div class="nav"><button class="action ghost" onclick="signOut()">Sign out</button></div>`;
+ window.scrollTo(0,0);
+}
+
+function signOut(){
+ reports=[];
+ showEmail();
+}
+
+showEmail();
+</script>
+</body></html>

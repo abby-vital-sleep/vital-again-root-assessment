@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Winning Body, Mind, and Soul — Root Assessment</title>
+<title>Winning Body, Mind, and Soul — Vital Root Assessment</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#faf6ef;color:#2e2a26}
 main{max-width:760px;margin:0 auto;padding:24px 18px 64px}
@@ -25,7 +25,7 @@ button.ghost{background:transparent;color:#7a5a24;border:1.5px solid #b98a3e}
 .path span{background:#f3e5c8;border-radius:99px;padding:8px 14px}
 @media(max-width:560px){.bar-row{grid-template-columns:105px 1fr 58px}h1{font-size:1.65rem}.card{padding:22px 16px}}
 </style></head><body><main><div class="card" id="app"></div>
-<p class="small" style="text-align:center">Educational self-reflection, not a diagnosis or medical advice · Your detailed answers themselves are not stored. Your finished Root Map report is saved so you can return to it with your email and a PIN you create, and your name, email, and results summary are sent to Vital Again Coaching so we can email you.</p>
+<p class="small" style="text-align:center">Educational self-reflection, not a diagnosis or medical advice · Your finished Root Map report is saved so you can return to it with your email and a PIN you create, and your name, email, and results summary are sent to Vital Again Coaching so we can email you.</p>
 </main>
 <script>
 "use strict";
@@ -79,7 +79,7 @@ function O(t,w,x){return Object.assign({t:t,w:w||{}},x||{})}
 const SCREENS=[
 {id:"intro",kind:"intro"},
 {id:"about",kind:"single",title:"About you",sub:"So your report can speak to your season of life.",
- opts:[O("Day shift"),O("Evening shift"),O("Night shift"),O("Rotating schedule"),O("Caregiving at home"),O("Retired"),O("Other")]},
+ opts:[O("Day shift"),O("Evening shift"),O("Night shift"),O("Rotating schedule"),O("Caregiving at home"),O("Retired"),O("Unemployed"),O("I'm a student"),O("Other")]},
 {id:"consent",kind:"consent"},
 {id:"pattern",kind:"multi",sec:"Section 1 of 9 — Your Energy Pattern",title:"Select everything that applies.",
  opts:[O("I wake up tired even after a full night in bed"),O("I crash in the afternoon (around 2 pm)"),
@@ -199,7 +199,7 @@ function render(){
  if(s.kind==="intro"){
   h=`<p class="eyebrow">Winning Body, Mind, and Soul</p><h1>Find the root beneath the pattern</h1>
   <p class="promise">Five minutes of clicks. See what is taking your sleep and energy at the root — and your first step toward a winning body, mind, and soul.</p>
-  <div class="note">This is an educational self-reflection tool, not a diagnosis or medical advice. It does not diagnose sleep disorders, depression, anxiety, trauma, or medical conditions. Your detailed answers themselves are not stored.</div>
+  <div class="note">It does not diagnose sleep disorders, depression, anxiety, trauma, or medical conditions. Your detailed answers themselves are not stored.</div>
   <div class="nav"><button class="action" onclick="next()">Begin</button></div>`;
  }else if(s.kind==="consent"){
   h=`<p class="eyebrow">Before we begin</p><h2>Lean in gently</h2>

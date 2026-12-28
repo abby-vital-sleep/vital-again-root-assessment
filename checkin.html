@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Daily Sleep Check-In — Vital Again Coaching</title>
+    <style>
+      :root {
+        --purple-950: #2e1065;
+        --purple-900: #3b1476;
+        --purple-800: #4c1d95;
+        --purple-700: #5b21b6;
+        --purple-600: #6d28d9;
+        --purple-100: #ede9fe;
+        --purple-50: #f5f1fc;
+        --lavender-bg: #efe9f8;
+        --ink: #241533;
+        --muted: #66557a;
+        --line: #ddd0f0;
+        --white: #ffffff;
+        --error: #b42318;
+        --error-bg: #fef3f2;
+        --success: #067647;
+        --success-bg: #ecfdf3;
+        --radius: 16px;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { -webkit-text-size-adjust: 100%; }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(120% 60% at 50% -10%, #d9c8f5 0%, rgba(217, 200, 245, 0) 60%),
+          var(--lavender-bg);
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 28px 16px 48px;
+      }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; margin-bottom: 22px; }
+
+      .moon-badge {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, var(--purple-600), var(--purple-900));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(76, 29, 149, 0.35);
+      }
+      .moon-badge svg { width: 30px; height: 30px; display: block; }
+
+      .brand {
+        margin: 0 0 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--purple-700);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+        line-height: 1.15;
+        font-weight: 700;
+        color: var(--purple-950);
+      }
+
+      .tagline {
+        margin: 0 0 6px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: 1.05rem;
+        color: var(--purple-800);
+      }
+
+      .subtext {
+        margin: 0 auto;
+        max-width: 42ch;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      /* ---------- Card & form ---------- */
+      .card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 12px 32px rgba(46, 16, 101, 0.12);
+        padding: 24px 20px 28px;
+      }
+
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+
+      legend, .section-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--purple-900);
+        padding: 0;
+        margin: 0 0 14px;
+      }
+
+      .section { margin-bottom: 26px; }
+      .section:last-of-type { margin-bottom: 6px; }
+
+      .field { margin-bottom: 16px; }
+      .field:last-child { margin-bottom: 0; }
+
+      label, .field-label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+        color: var(--ink);
+      }
+
+      .optional {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="date"],
+      textarea {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        font: inherit;
+        font-size: 16px; /* prevents iOS focus zoom */
+        color: var(--ink);
+        background: var(--white);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      textarea {
+        min-height: 88px;
+        resize: vertical;
+      }
+
+      input:focus, textarea:focus {
+        outline: none;
+        border-color: var(--purple-600);
+        box-shadow: 0 0 0 3px var(--purple-100);
+      }
+
+      input[aria-invalid="true"], textarea[aria-invalid="true"] {
+        border-color: var(--error);
+      }
+      input[aria-invalid="true"]:focus {
+        box-shadow: 0 0 0 3px #fecdca;
+      }
+
+      .hint {
+        margin: 6px 0 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .field-error {
+        display: none;
+        margin: 6px 0 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--error);
+      }
+      .field-error.show { display: block; }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 12px;
+      }
+      .grid-2 .field { margin-bottom: 0; }
+
+      /* ---------- Live total ---------- */
+      .total-box {
+        margin-top: 16px;
+        background: linear-gradient(145deg, var(--purple-800), var(--purple-950));
+        color: var(--white);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        text-align: center;
+      }
+      .total-label {
+        margin: 0 0 2px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #d6bcfa;
+      }
+      .total-value {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.9rem;
+        line-height: 1.2;
+        font-weight: 700;
+      }
+      .total-value.placeholder {
+        font-size: 1rem;
+        font-family: inherit;
+        font-weight: 400;
+        color: #e9d5ff;
+        padding: 6px 0;
+      }
+      .total-sub {
+        margin: 4px 0 0;
+        font-size: 0.92rem;
+        color: #e9d5ff;
+        min-height: 1.35em;
+      }
+
+      /* ---------- 1–5 scale ---------- */
+      .scale {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .scale button {
+        min-height: 52px;
+        min-width: 44px;
+        font: inherit;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--purple-800);
+        background: var(--purple-50);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        cursor: pointer;
+        padding: 8px 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .scale button:hover { border-color: var(--purple-600); }
+      .scale button:focus-visible {
+        outline: 3px solid var(--purple-600);
+        outline-offset: 2px;
+      }
+      .scale button[aria-pressed="true"] {
+        background: var(--purple-700);
+        border-color: var(--purple-700);
+        color: var(--white);
+        box-shadow: 0 6px 14px rgba(91, 33, 182, 0.35);
+      }
+      .scale-anchors {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      /* ---------- Status & submit ---------- */
+      .status {
+        display: none;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        font-size: 0.95rem;
+      }
+      .status.show { display: block; }
+      .status.error {
+        background: var(--error-bg);
+        border: 1px solid #fecdca;
+        color: #7a271a;
+      }
+      .status.error a { color: var(--error); font-weight: 700; }
+
+      .submit-btn {
+        width: 100%;
+        min-height: 56px;
+        font: inherit;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--white);
+        background: linear-gradient(145deg, var(--purple-600), var(--purple-800));
+        border: 0;
+        border-radius: 14px;
+        cursor: pointer;
+        box-shadow: 0 10px 22px rgba(91, 33, 182, 0.35);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .submit-btn:hover { filter: brightness(1.07); }
+      .submit-btn:focus-visible {
+        outline: 3px solid var(--purple-950);
+        outline-offset: 2px;
+      }
+      .submit-btn:disabled {
+        opacity: 0.65;
+        cursor: wait;
+        box-shadow: none;
+      }
+
+      /* ---------- Success ---------- */
+      .success-panel { display: none; text-align: center; padding: 12px 4px 4px; }
+      .success-panel.show { display: block; }
+      .success-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: var(--success-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .success-icon svg { width: 32px; height: 32px; display: block; }
+      .success-panel h2 {
+        margin: 0 0 8px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.6rem;
+        color: var(--purple-950);
+      }
+      .success-panel p {
+        margin: 0 auto 20px;
+        max-width: 40ch;
+        color: var(--muted);
+        font-size: 1rem;
+      }
+      .success-panel .total-line {
+        color: var(--purple-800);
+        font-weight: 700;
+      }
+      .again-btn {
+        min-height: 48px;
+        padding: 12px 22px;
+        font: inherit;
+        font-weight: 700;
+        color: var(--purple-800);
+        background: var(--purple-50);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .again-btn:hover { border-color: var(--purple-600); }
+      .again-btn:focus-visible {
+        outline: 3px solid var(--purple-600);
+        outline-offset: 2px;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      @media (min-width: 560px) {
+        .wrap { padding: 40px 20px 56px; }
+        .card { padding: 32px 32px 36px; }
+        h1 { font-size: 2.4rem; }
+      }
+
+      @media (max-width: 360px) {
+        .grid-2 { grid-template-columns: 1fr; }
+        .scale { gap: 6px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div class="moon-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8Z" fill="#ffffff"/>
+            <path d="M18.6 3.2l.55 1.45L20.6 5.2l-1.45.55L18.6 7.2l-.55-1.45L16.6 5.2l1.45-.55L18.6 3.2Z" fill="#e9d5ff"/>
+          </svg>
+        </div>
+        <p class="brand">Vital Again Coaching</p>
+        <h1>Daily Sleep Check-In</h1>
+        <p class="tagline">Tomorrow&rsquo;s best begins with tonight&rsquo;s rest.</p>
+        <p class="subtext">Two minutes each morning. Estimates are fine — no need to watch the clock overnight.</p>
+      </header>
+
+      <div class="card">
+        <form id="checkin-form" novalidate>
+          <!-- About you -->
+          <fieldset class="section">
+            <legend>About you</legend>
+            <div class="field">
+              <label for="first-name">First name</label>
+              <input type="text" id="first-name" name="first_name" autocomplete="given-name" placeholder="Your first name" />
+              <p class="field-error" id="first-name-error">Please enter your first name.</p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" />
+              <p class="field-error" id="email-error">Please enter a valid email address.</p>
+              <p class="hint">Use the email you enrolled with, so your check-in lands on your record.</p>
+            </div>
+          </fieldset>
+
+          <!-- Last night -->
+          <fieldset class="section">
+            <legend>Last night</legend>
+            <div class="field">
+              <label for="sleep-date">Date of last night</label>
+              <input type="date" id="sleep-date" name="sleep_date" />
+              <p class="hint">The evening you went to bed.</p>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="went-to-bed">Went to bed</label>
+                <input type="text" id="went-to-bed" name="went_to_bed" inputmode="text" autocomplete="off" placeholder="10:30" />
+              </div>
+              <div class="field">
+                <label for="fell-asleep">Fell asleep <span class="optional">(approx.)</span></label>
+                <input type="text" id="fell-asleep" name="fell_asleep" inputmode="text" autocomplete="off" placeholder="11" />
+              </div>
+              <div class="field">
+                <label for="final-wake">Final wake time</label>
+                <input type="text" id="final-wake" name="final_wake" inputmode="text" autocomplete="off" placeholder="7:30" />
+              </div>
+              <div class="field">
+                <label for="out-of-bed">Time got out of bed</label>
+                <input type="text" id="out-of-bed" name="out_of_bed" inputmode="text" autocomplete="off" placeholder="7:45" />
+              </div>
+            </div>
+            <p class="hint">Type times simply — <strong>11</strong>, <strong>10:30</strong>, <strong>7:30</strong>. Bedtime is read as evening and wake time as morning; add AM or PM only if that isn&rsquo;t right.</p>
+            <p class="field-error" id="time-error"></p>
+
+            <div class="total-box" aria-live="polite">
+              <p class="total-label">Total sleep</p>
+              <p class="total-value placeholder" id="total-value">Enter when you fell asleep and your final wake time, and your total will appear here.</p>
+              <p class="total-sub" id="total-sub"></p>
+            </div>
+
+            <div class="field" style="margin-top:16px;">
+              <label for="night-wakings">Night waking(s) <span class="optional">(optional)</span></label>
+              <input type="text" id="night-wakings" name="night_wakings" autocomplete="off" placeholder="e.g. None, or once around 3" />
+            </div>
+          </fieldset>
+
+          <!-- This morning -->
+          <fieldset class="section">
+            <legend>This morning</legend>
+            <div class="field">
+              <span class="field-label" id="restedness-label">Restedness this morning</span>
+              <div class="scale" id="restedness-scale" role="group" aria-labelledby="restedness-label"></div>
+              <div class="scale-anchors" aria-hidden="true"><span>1 · Not rested</span><span>5 · Fully rested</span></div>
+            </div>
+            <div class="field">
+              <span class="field-label" id="energy-label">Energy today</span>
+              <div class="scale" id="energy-scale" role="group" aria-labelledby="energy-label"></div>
+              <div class="scale-anchors" aria-hidden="true"><span>1 · Running on empty</span><span>5 · Full of energy</span></div>
+            </div>
+          </fieldset>
+
+          <!-- Reflection -->
+          <fieldset class="section">
+            <legend>A moment to reflect</legend>
+            <div class="field">
+              <label for="stood-out">What stood out about my sleep, evening habits, or day?</label>
+              <textarea id="stood-out" name="stood_out" placeholder="Anything you noticed — lights, phone, a late meal, a quiet evening…"></textarea>
+            </div>
+            <div class="field">
+              <label for="intention">One intention for tonight</label>
+              <textarea id="intention" name="intention" placeholder="One small thing you&rsquo;ll do to set tonight up well…"></textarea>
+            </div>
+          </fieldset>
+
+          <div class="status error" id="form-status" role="alert"></div>
+
+          <p class="hint" style="text-align:center;margin:0 0 12px;">Tap Save and you&rsquo;ll confirm on the next screen — everything will already be filled in.</p>
+          <button type="submit" class="submit-btn" id="submit-btn">Save my check-in</button>
+        </form>
+
+        <div class="success-panel" id="success-panel" aria-live="polite">
+          <div class="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#067647" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2>Check-in saved</h2>
+          <p id="success-message"></p>
+          <button type="button" class="again-btn" id="again-btn">Log another check-in</button>
+        </div>
+      </div>
+
+      <footer>Vital Again Coaching</footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var FORM_URL = "https://links.kontactkeeper.com/widget/form/3pqTNOlMclq09kghhyzY";
+
+        // Query Keys from the HighLevel form builder (verified Dec 28, 2026):
+        // URL prefill listens to these, not the contact field keys.
+        var FIELDS = {
+          date: "date_3y90",
+          wentToBed: "single_line_11j4b",
+          fellAsleep: "went_to_bed_81t_copy",
+          finalWake: "fell_asleep_approx_igi_copy",
+          outOfBed: "time_got_out_of_bed",
+          nightWakings: "got_out_of_bed_z0b_copy",
+          sleepTotal: "night_waking_s_kue_copy",
+          restedness: "restedness_this_morning",
+          energy: "energy_today",
+          stoodOut: "what_stood_out",
+          intention: "one_intention_for_tonight"
+        };
+
+        var LS_NAME = "vitalAgainCheckIn.firstName";
+        var LS_EMAIL = "vitalAgainCheckIn.email";
+
+        function $(id) { return document.getElementById(id); }
+
+        var form = $("checkin-form");
+        var firstNameEl = $("first-name");
+        var emailEl = $("email");
+        var dateEl = $("sleep-date");
+        var wentToBedEl = $("went-to-bed");
+        var fellAsleepEl = $("fell-asleep");
+        var finalWakeEl = $("final-wake");
+        var outOfBedEl = $("out-of-bed");
+        var nightWakingsEl = $("night-wakings");
+        var stoodOutEl = $("stood-out");
+        var intentionEl = $("intention");
+        var totalValueEl = $("total-value");
+        var totalSubEl = $("total-sub");
+        var timeErrorEl = $("time-error");
+        var statusEl = $("form-status");
+        var submitBtn = $("submit-btn");
+        var successPanel = $("success-panel");
+        var successMessage = $("success-message");
+
+        var selected = { restedness: "", energy: "" };
+        var submitting = false;
+
+        /* ---------- Date: default to yesterday (local) ---------- */
+        function yesterdayValue() {
+          var d = new Date();
+          d.setDate(d.getDate() - 1);
+          var y = d.getFullYear();
+          var m = String(d.getMonth() + 1).padStart(2, "0");
+          var day = String(d.getDate()).padStart(2, "0");
+          return y + "-" + m + "-" + day;
+        }
+        dateEl.value = yesterdayValue();
+
+        /* ---------- Remember name & email ---------- */
+        function storageGet(key) {
+          try { return window.localStorage.getItem(key) || ""; } catch (e) { return ""; }
+        }
+        function storageSet(key, value) {
+          try { window.localStorage.setItem(key, value); } catch (e) { /* private mode etc. */ }
+        }
+        firstNameEl.value = storageGet(LS_NAME);
+        emailEl.value = storageGet(LS_EMAIL);
+        firstNameEl.addEventListener("input", function () { storageSet(LS_NAME, firstNameEl.value.trim()); });
+        emailEl.addEventListener("input", function () { storageSet(LS_EMAIL, emailEl.value.trim()); });
+
+        /* ---------- Time parsing ----------
+           Accepts "11", "10:30", "7:30", "1030", "11pm", "7:30 AM", "23:30".
+           kind "evening" (went to bed / fell asleep): 5–11 read as PM,
+           12 as midnight, 1–4 as the small hours after midnight.
+           kind "morning" (final wake / out of bed): 1–11 read as AM,
+           12 as noon. An explicit AM/PM always wins. */
+        function parseTime(raw, kind) {
+          if (!raw) return null;
+          var s = String(raw).trim().toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
+          if (!s) return null;
+
+          var meridiem = null;
+          var m = s.match(/(am|pm)$/);
+          if (m) {
+            meridiem = m[1];
+            s = s.slice(0, -2);
+          }
+
+          var hour, minute;
+          var colon = s.match(/^(\d{1,2}):(\d{1,2})$/);
+          var compact = s.match(/^(\d{1,2})(\d{2})$/);
+          var hourOnly = s.match(/^(\d{1,2})$/);
+
+          if (colon) {
+            hour = parseInt(colon[1], 10);
+            minute = parseInt(colon[2], 10);
+          } else if (compact && s.length >= 3) {
+            hour = parseInt(compact[1], 10);
+            minute = parseInt(compact[2], 10);
+          } else if (hourOnly) {
+            hour = parseInt(hourOnly[1], 10);
+            minute = 0;
+          } else {
+            return null;
+          }
+
+          if (minute > 59) return null;
+
+          if (meridiem) {
+            if (hour < 1 || hour > 12) return null;
+            if (meridiem === "am") hour = hour % 12;
+            else hour = (hour % 12) + 12;
+          } else if (hour === 0) {
+            hour = 0; // 0:30 — just after midnight
+          } else if (hour > 12) {
+            if (hour > 23) return null;
+            // 24-hour time, taken as written
+          } else if (kind === "evening") {
+            if (hour === 12) hour = 0;        // midnight
+            else if (hour <= 4) hour = hour;  // 1–4 AM, still up late
+            else hour = hour + 12;            // 5–11 PM
+          } else { // morning
+            if (hour === 12) hour = 12;       // noon
+            // 1–11 stay AM
+          }
+
+          return hour * 60 + minute;
+        }
+
+        function isInvalidTime(el, kind) {
+          return el.value.trim() !== "" && parseTime(el.value, kind) === null;
+        }
+
+        /* Minutes from start to end, wrapping past midnight. */
+        function spanMinutes(start, end) {
+          if (start === null || end === null) return null;
+          var diff = end - start;
+          if (diff < 0) diff += 24 * 60;
+          return diff;
+        }
+
+        function formatDuration(totalMinutes) {
+          var h = Math.floor(totalMinutes / 60);
+          var m = totalMinutes % 60;
+          var parts = [];
+          if (h > 0) parts.push(h + (h === 1 ? " hour" : " hours"));
+          if (m > 0 || h === 0) parts.push(m + (m === 1 ? " minute" : " minutes"));
+          return parts.join(" ");
+        }
+
+        function sleepTotalString(totalMinutes) {
+          if (totalMinutes === null) return "";
+          var decimal = (totalMinutes / 60).toFixed(2).replace(/\.?0+$/, "");
+          var unit = decimal === "1" ? "hour" : "hours";
+          return decimal + " " + unit + " (" + formatDuration(totalMinutes) + ")";
+        }
+
+        function currentTotals() {
+          var asleep = parseTime(fellAsleepEl.value, "evening");
+          var wake = parseTime(finalWakeEl.value, "morning");
+          var bed = parseTime(wentToBedEl.value, "evening");
+          var out = parseTime(outOfBedEl.value, "morning");
+          return {
+            sleep: spanMinutes(asleep, wake),
+            inBed: spanMinutes(bed, out)
+          };
+        }
+
+        function updateTotals() {
+          var totals = currentTotals();
+          if (totals.sleep !== null) {
+            totalValueEl.textContent = formatDuration(totals.sleep);
+            totalValueEl.classList.remove("placeholder");
+          } else {
+            totalValueEl.textContent = "Enter when you fell asleep and your final wake time, and your total will appear here.";
+            totalValueEl.classList.add("placeholder");
+          }
+          totalSubEl.textContent = totals.inBed !== null
+            ? "Time in bed: " + formatDuration(totals.inBed)
+            : "";
+        }
+
+        [wentToBedEl, fellAsleepEl, finalWakeEl, outOfBedEl].forEach(function (el) {
+          el.addEventListener("input", function () {
+            el.removeAttribute("aria-invalid");
+            timeErrorEl.classList.remove("show");
+            updateTotals();
+          });
+        });
+        updateTotals();
+
+        /* ---------- 1–5 scales ---------- */
+        function buildScale(containerId, key) {
+          var container = $(containerId);
+          for (var n = 1; n <= 5; n++) {
+            (function (value) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.textContent = String(value);
+              btn.setAttribute("aria-pressed", "false");
+              btn.setAttribute("aria-label", value + " out of 5");
+              btn.addEventListener("click", function () {
+                var already = selected[key] === String(value);
+                selected[key] = already ? "" : String(value);
+                Array.prototype.forEach.call(container.children, function (child) {
+                  child.setAttribute("aria-pressed",
+                    !already && child === btn ? "true" : "false");
+                });
+              });
+              container.appendChild(btn);
+            })(n);
+          }
+        }
+        buildScale("restedness-scale", "restedness");
+        buildScale("energy-scale", "energy");
+
+        function clearScale(containerId, key) {
+          selected[key] = "";
+          Array.prototype.forEach.call($(containerId).children, function (child) {
+            child.setAttribute("aria-pressed", "false");
+          });
+        }
+
+        /* ---------- Validation ---------- */
+        function setFieldError(input, errorId, show) {
+          $(errorId).classList.toggle("show", show);
+          if (show) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        }
+
+        function validate() {
+          var firstBad = null;
+
+          var nameOk = firstNameEl.value.trim() !== "";
+          setFieldError(firstNameEl, "first-name-error", !nameOk);
+          if (!nameOk) firstBad = firstNameEl;
+
+          var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());
+          setFieldError(emailEl, "email-error", !emailOk);
+          if (!emailOk && !firstBad) firstBad = emailEl;
+
+          var timeChecks = [
+            [wentToBedEl, "evening", "went to bed"],
+            [fellAsleepEl, "evening", "fell asleep"],
+            [finalWakeEl, "morning", "final wake time"],
+            [outOfBedEl, "morning", "time got out of bed"]
+          ];
+          var badTime = null;
+          timeChecks.forEach(function (check) {
+            var bad = isInvalidTime(check[0], check[1]);
+            if (bad) check[0].setAttribute("aria-invalid", "true");
+            if (bad && !badTime) badTime = check;
+          });
+          if (badTime) {
+            timeErrorEl.textContent = "That " + badTime[2] + " time doesn’t look right — try something like 11 or 10:30.";
+            timeErrorEl.classList.add("show");
+            if (!firstBad) firstBad = badTime[0];
+          } else {
+            timeErrorEl.classList.remove("show");
+          }
+
+          return firstBad;
+        }
+
+        firstNameEl.addEventListener("input", function () { setFieldError(firstNameEl, "first-name-error", false); });
+        emailEl.addEventListener("input", function () { setFieldError(emailEl, "email-error", false); });
+
+        /* ---------- Submit: calculate, then prefill the HighLevel form ----------
+           Direct POSTs to HighLevel are blocked by its anti-bot signing, so
+           Save navigates to the real form with every answer (including the
+           calculated sleep total) carried in the URL. The client confirms
+           with one tap there, where signing/captcha are handled natively.
+           Each custom field is sent under both its bare key and its
+           contact.-prefixed key, since HighLevel accepts either form
+           depending on field type. */
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (submitting) return;
+
+          statusEl.className = "status error";
+          statusEl.textContent = "";
+
+          var firstBad = validate();
+          if (firstBad) {
+            firstBad.focus();
+            return;
+          }
+
+          storageSet(LS_NAME, firstNameEl.value.trim());
+          storageSet(LS_EMAIL, emailEl.value.trim());
+
+          var totals = currentTotals();
+          var params = new URLSearchParams();
+
+          function addParam(key, value) {
+            if (value !== null && value !== undefined && String(value).trim() !== "") {
+              params.set(key, String(value).trim());
+            }
+          }
+          function addField(key, value) {
+            addParam(key, value);
+          }
+
+          addParam("first_name", firstNameEl.value);
+          addParam("email", emailEl.value);
+          addField(FIELDS.date, dateEl.value);
+          addField(FIELDS.wentToBed, wentToBedEl.value);
+          addField(FIELDS.fellAsleep, fellAsleepEl.value);
+          addField(FIELDS.finalWake, finalWakeEl.value);
+          addField(FIELDS.outOfBed, outOfBedEl.value);
+          addField(FIELDS.nightWakings, nightWakingsEl.value);
+          addField(FIELDS.sleepTotal, sleepTotalString(totals.sleep));
+          addField(FIELDS.restedness, selected.restedness);
+          addField(FIELDS.energy, selected.energy);
+          addField(FIELDS.stoodOut, stoodOutEl.value);
+          addField(FIELDS.intention, intentionEl.value);
+
+          submitting = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Opening confirmation…";
+          window.location.href = FORM_URL + "?" + params.toString();
+        });
+
+        /* ---------- Log another ---------- */
+        $("again-btn").addEventListener("click", function () {
+          dateEl.value = yesterdayValue();
+          wentToBedEl.value = "";
+          fellAsleepEl.value = "";
+          finalWakeEl.value = "";
+          outOfBedEl.value = "";
+          nightWakingsEl.value = "";
+          stoodOutEl.value = "";
+          intentionEl.value = "";
+          clearScale("restedness-scale", "restedness");
+          clearScale("energy-scale", "energy");
+          statusEl.className = "status error";
+          statusEl.textContent = "";
+          updateTotals();
+          successPanel.classList.remove("show");
+          form.style.display = "";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      })();
+    </script>
+  </body>
+</html>
